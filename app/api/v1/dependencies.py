@@ -6,7 +6,7 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.models.user import User
 
-oath2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/login")
+oath2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/login")
 
 
 async def get_current_user(
