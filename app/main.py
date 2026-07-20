@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.logger import log
-from app.db.session import init_db
+from app.db.session import engine, Base
 from app.api.v1.router import api_router
 import time
 
@@ -26,8 +26,7 @@ async def log_requests(request: Request, call_next):
 @app.on_event("startup")
 async def on_startup():
     log.info("Starting up application...")
-    init_db()
-    log.info("Database initialized successfully")
+    log.info("Database ready (run 'alembic upgrade head' to apply migrations)")
 
 
 @app.on_event("shutdown")
