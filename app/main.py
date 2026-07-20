@@ -1,15 +1,28 @@
+import time
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.logger import log
-from app.db.session import engine, Base
-from app.api.v1.router import api_router
-import time
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    log.info("Starting up FastAPI Blog API...")
+    log.info(f"Environment: {'DEBUG' if settings.DEBUG else 'PRODUCTION'}")
+    log.info(f"Database URL: {settings.DATABASE_URL}")
+    log.info("Database ready (run 'alembic upgrade head' to apply migrations)")
+    yield
+    log.info("Shutting down FastAPI Blog API...")
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description=settings.DESCRIPTION,
+    lifespan=lifespan,
 )
 
 
@@ -23,23 +36,22 @@ async def log_requests(request: Request, call_next):
     return response
 
 
-@app.on_event("startup")
-async def on_startup():
-    log.info("Starting up application...")
-    log.info("Database ready (run 'alembic upgrade head' to apply migrations)")
-
-
-@app.on_event("shutdown")
-async def on_shutdown():
-    log.info("Shutting down application...")
-
-
 app.include_router(api_router, prefix="/api/v1")
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 async def root():
-    log.debug("Root endpoint called")
     return {
-        "message": "Welcome to the FastAPI Blog API. Visit /docs for API documentation."
+        "message": "Welcome to FastAPI Blog API",
+        "version": settings.VERSION,
+        "documentation": "/docs",
+        "health_check": "/api/v1/health",
+    }
+
+
+@app.get("/api/v1/health", tags=["health"])
+async def health_check():
+    return {
+        "status": "healthy",
+        "version": settings.VERSION,
     }

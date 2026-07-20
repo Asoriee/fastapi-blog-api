@@ -1,8 +1,6 @@
 def test_create_post(client, create_test_user):
     post_data = {"title": "Test Post", "content": "This is a test post content."}
-    response = client.post(
-        "/api/v1/posts/", json=post_data, headers=create_test_user["headers"]
-    )
+    response = client.post("/api/v1/posts/", json=post_data, headers=create_test_user["headers"])
     assert response.status_code == 201
     data = response.json()
     assert data["title"] == post_data["title"]
@@ -30,9 +28,7 @@ def test_read_posts_empty(client):
 def test_read_posts_with_data(client, create_test_user):
     for i in range(15):
         post_data = {"title": f"Post {i}", "content": f"Content {i}"}
-        client.post(
-            "/api/v1/posts/", json=post_data, headers=create_test_user["headers"]
-        )
+        client.post("/api/v1/posts/", json=post_data, headers=create_test_user["headers"])
     response = client.get("/api/v1/posts/?page=1&size=10")
     assert response.status_code == 200
     data = response.json()
@@ -49,9 +45,7 @@ def test_read_posts_with_data(client, create_test_user):
 
 def test_update_post(client, create_test_user):
     post_data = {"title": "Original Title", "content": "Original Content"}
-    create_response = client.post(
-        "/api/v1/posts/", json=post_data, headers=create_test_user["headers"]
-    )
+    create_response = client.post("/api/v1/posts/", json=post_data, headers=create_test_user["headers"])
     post_id = create_response.json()["id"]
     update_data = {"title": "Updated Title", "content": "Updated Content"}
     response = client.put(
@@ -67,13 +61,9 @@ def test_update_post(client, create_test_user):
 
 def test_delete_post(client, create_test_user):
     post_data = {"title": "To Delete", "content": "Will be deleted"}
-    create_response = client.post(
-        "/api/v1/posts/", json=post_data, headers=create_test_user["headers"]
-    )
+    create_response = client.post("/api/v1/posts/", json=post_data, headers=create_test_user["headers"])
     post_id = create_response.json()["id"]
-    response = client.delete(
-        f"/api/v1/posts/{post_id}", headers=create_test_user["headers"]
-    )
+    response = client.delete(f"/api/v1/posts/{post_id}", headers=create_test_user["headers"])
     assert response.status_code == 204
     response = client.get(f"/api/v1/posts/{post_id}")
     assert response.status_code == 404
