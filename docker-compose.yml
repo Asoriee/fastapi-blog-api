@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: fastapi-blog-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./blog.db
+      - SECRET_KEY=docker-secret-key-change-in-production
+      - DEBUG=False
+    volumes:
+      - ./logs:/app/logs
+      - ./blog.db:/app/blog.db
+    restart: unless-stopped
