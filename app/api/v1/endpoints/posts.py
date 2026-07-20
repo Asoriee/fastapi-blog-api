@@ -1,19 +1,32 @@
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from math import ceil
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.post import Post
 from app.models.user import User
 from app.schemas.post import PostCreate, PostUpdate, PostResponse
+from app.schemas.pagination import PaginatedResponse
 from app.api.v1.dependencies import get_current_user
+from app.core.logger import log
 
 router = APIRouter()
 
 
-@router.get("/", response_model=List[PostResponse])
-def read_posts(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    posts = db.query(Post).offset(skip).limit(limit).all()
-    return posts
+@router.get("/", response_model=PaginatedResponse[PostResponse])
+def read_posts(
+    page: int = Query(1, ge=1, description="Page number"),
+    size: int = Query(10, ge=1, le=100, description="Entries per page"),
+    db: Session = Depends(get_db),
+):
+    log.debug(f"Fetching posts: page={page}, size={size}")
+    total = db.query(Post).count()
+    offset = (page - 1) * size
+    posts = db.query(Post).offset(offset).limit(size).all()
+    pages = ceil(total / size) if total > 0 else 0
+    log.info(f"Retrieved {len(posts)} posts (total: {total}, pages: {pages})")
+    return PaginatedResponse(
+        items=posts, total=total, page=page, size=size, pages=pages
+    )
 
 
 @router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
